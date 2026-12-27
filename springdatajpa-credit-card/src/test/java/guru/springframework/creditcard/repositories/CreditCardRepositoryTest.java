@@ -39,6 +39,8 @@ class CreditCardRepositoryTest {
 
         CreditCard savedCC = creditCardRepository.saveAndFlush(creditCard);
 
+        System.out.println("Getting CC from db: " + savedCC.getCreditCardNumber());
+
         encryptionService.encrypt(CREDIT_CARD);
 
         // this is a test, do not use in production - sql injection
