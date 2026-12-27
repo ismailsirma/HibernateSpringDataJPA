@@ -1,11 +1,15 @@
 package guru.springframework.creditcard.repositories;
 
 import guru.springframework.creditcard.domain.CreditCard;
+import guru.springframework.creditcard.services.EncryptionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +24,12 @@ class CreditCardRepositoryTest {
     @Autowired
     CreditCardRepository creditCardRepository;
 
+    @Autowired
+    EncryptionService encryptionService;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+
     @Test
     void testSaveAndStoreCreditCard() {
         CreditCard creditCard = new CreditCard();
@@ -28,6 +38,18 @@ class CreditCardRepositoryTest {
         creditCard.setExpirationDate("12/2038");
 
         CreditCard savedCC = creditCardRepository.saveAndFlush(creditCard);
+
+        encryptionService.encrypt(CREDIT_CARD);
+
+        // this is a test, do not use in production - sql injection
+        Map<String, Object> dbRow = jdbcTemplate.queryForMap("SELECT * FROM credit_card WHERE id = " + savedCC.getCreditCardNumber());
+
+        String dbCardValue = (String) dbRow.get("credit_card_number");
+
+        assertThat(savedCC.getCreditCardNumber()).isNotEqualTo(dbCardValue);
+        assertThat(dbCardValue).isEqualTo(encryptionService.encrypt(CREDIT_CARD));
+
+        System.out.println("Getting CC from database...");
 
         CreditCard fetchedCC = creditCardRepository.getReferenceById(savedCC.getId());
 
