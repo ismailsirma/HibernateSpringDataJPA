@@ -10,6 +10,7 @@ import lombok.Setter;
 import org.hibernate.validator.constraints.URL;
 
 import java.sql.Timestamp;
+import java.util.Set;
 
 @Entity
 @Table(name = "wp_users", indexes = {
@@ -71,4 +72,8 @@ public class User {
     //@Basic(optional = false)
     @Column(name = "display_name", nullable = false)
     private String displayName;
+
+    @OneToMany
+    @JoinColumn(name = "user_id")
+    private Set<UserMeta> userMetaSet;
 }

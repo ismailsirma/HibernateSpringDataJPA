@@ -17,7 +17,11 @@ public class UserMeta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "umeta_id")
     private Long id;
-    private Long userId;
+
+    @ManyToOne
+    private User user;
+    // private Long userId;
+
     @Size(max = 255)
     private String metaKey;
 
